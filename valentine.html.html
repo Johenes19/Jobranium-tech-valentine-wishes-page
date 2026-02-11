@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Valentine Love Page</title>
+
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#ff4d6d,#ff8fa3);
+  color:white;
+  text-align:center;
+  overflow-x:hidden;
+}
+
+.card {
+  background: white;
+  color: #333;
+  border-radius: 18px;
+  padding: 25px;
+  max-width: 520px;
+  margin: 30px auto;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+}
+
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+button {
+  background: #ff4d6d;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 10px;
+  margin-top: 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#typedText {
+  min-height: 50px;
+  color: #ff4d6d;
+  font-weight: bold;
+}
+
+#nameReveal {
+  font-weight: bold;
+  margin: 10px 0;
+}
+
+#preview {
+  margin-top: 15px;
+  font-weight: bold;
+  color: #ff4d6d;
+}
+
+/* hearts animation */
+.heart {
+  position: fixed;
+  bottom: -20px;
+  animation: floatUp linear infinite;
+  opacity: 0.7;
+}
+@keyframes floatUp {
+  to { transform: translateY(-110vh); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/02/23/audio_d1718a0c5e.mp3" type="audio/mpeg">
+</audio>
+
+<h1>💖 Valentine Message 💖</h1>
+
+<div class="card" id="captureCard">
+
+<input id="toName" placeholder="To: Name">
+<input id="fromName" placeholder="From: Name">
+
+<h3 id="nameReveal"></h3>
+
+<div id="typedText">You are my favorite reason to smile.</div>
+
+<textarea id="customMsg" placeholder="Or write your own message..."></textarea>
+
+<button onclick="newMessage()">Generate Lovely Words</button>
+<button onclick="revealNames()">Reveal Names</button>
+<button onclick="toggleMusic()">🎵 Toggle Music</button>
+<button onclick="shareMsg()">📤 Share Message</button>
+<button onclick="saveImage()">📸 Save as Image</button>
+
+</div>
+
+<script>
+/* Messages */
+const messages = [
+"You are my today and all of my tomorrows.",
+"My heart chose you and it still does.",
+"With you, love feels magical.",
+"You are my sweetest blessing.",
+"I fall for you more each day.",
+"You are my forever and always.",
+"Every heartbeat whispers your name."
+];
+
+let typingInt;
+
+function typeText(text){
+  clearInterval(typingInt);
+  typedText.innerHTML="";
+  let i=0;
+  typingInt=setInterval(()=>{
+    typedText.innerHTML+=text[i];
+    i++;
+    if(i>=text.length) clearInterval(typingInt);
+  },40);
+}
+
+function newMessage(){
+  const m = messages[Math.floor(Math.random()*messages.length)];
+  typeText(m);
+}
+
+/* Name reveal */
+function revealNames(){
+  const to = toName.value || "My Love";
+  const from = fromName.value || "Someone Special";
+  nameReveal.innerHTML = `💌 To: ${to} — From: ${from}`;
+}
+
+/* Music toggle */
+function toggleMusic(){
+  const m = bgMusic;
+  if(m.paused) m.play();
+  else m.pause();
+}
+
+/* Share message */
+function shareMsg(){
+  const text = typedText.innerText;
+  if(navigator.share){
+    navigator.share({title:"Valentine Message", text:text});
+  } else {
+    navigator.clipboard.writeText(text);
+    alert("Message copied! Paste to share.");
+  }
+}
+
+/* Save as image */
+function saveImage(){
+  html2canvas(document.getElementById("captureCard"))
+  .then(canvas=>{
+    const link=document.createElement("a");
+    link.download="valentine.png";
+    link.href=canvas.toDataURL();
+    link.click();
+  });
+}
+
+/* Floating hearts */
+function createHeart(){
+  const heart = document.createElement("div");
+  heart.className="heart";
+  heart.innerHTML="❤";
+  heart.style.left=Math.random()*100+"vw";
+  heart.style.fontSize=(14+Math.random()*20)+"px";
+  heart.style.animationDuration=(4+Math.random()*4)+"s";
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),8000);
+}
+setInterval(createHeart,300);
+
+/* Start with first message */
+newMessage();
+</script>
+
+</body>
+</html>
